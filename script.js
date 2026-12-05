@@ -60,45 +60,266 @@ window.addEventListener('popstate', () => {
 // ===== MAPA LEAFLET + BACKEND =====
 const API_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
   ? 'http://localhost:8080/api/v1/pins'
-  : 'https://astro-mapa.onrender.com/api/v1/pins';
+  : 'https://astro-mapa-backend.clients.zenifra.com/api/v1/pins';
 
 const MAX_PAYLOAD_BYTES = 1024;
 const brasilBounds = L.latLngBounds(L.latLng(-33.75, -73.99), L.latLng(5.27, -28.84));
+const limitesNavegacao = L.latLngBounds(L.latLng(-42.0, -85.0), L.latLng(14.0, -20.0));
 
 const map = L.map('map-container', {
+  preferCanvas: true,
   doubleClickZoom: false,
-  maxBounds: brasilBounds,
-  maxBoundsViscosity: 1.0,
+  maxBounds: limitesNavegacao,
+  maxBoundsViscosity: 0.6,
   minZoom: 4
-}).setView([-27.6146, -48.6331], 12);
+}).setView([-14.235, -51.925], 4);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap',
   maxZoom: 19
 }).addTo(map);
 
-// Tamanho e brilho dos pinos acompanham o zoom
+
+
+
+const GEOJSON_ESTADOS_URL = 'https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson';
+
+const estiloEstadoPadrao = {
+  color: 'rgba(157, 184, 255, 0.22)',
+  weight: 1,
+  fillColor: '#15c7f9',
+  fillOpacity: 0
+};
+
+const estiloEstadoHover = {
+  color: '#67e8f9',
+  weight: 2,
+  fillColor: '#15c7f9',
+  fillOpacity: 0.08
+};
+
+const estiloEstadoAtivo = {
+  color: '#8efdfe',
+  weight: 2.2,
+  fillColor: '#15c7f9',
+  fillOpacity: 0.06
+};
+
+const estiloEstadoApagado = {
+  color: 'rgba(157, 184, 255, 0.08)',
+  weight: 1,
+  fillColor: '#15c7f9',
+  fillOpacity: 0
+};
+
+let camadaEstados = null;
+let estadoSelecionado = null;
+
+function pontoNoAnel(lng, lat, anel) {
+  let dentro = false;
+  for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+    const xi = anel[i][0], yi = anel[i][1];
+    const xj = anel[j][0], yj = anel[j][1];
+    const intersecta = ((yi > lat) !== (yj > lat)) &&
+      (lng < (xj - xi) * (lat - yi) / (yj - yi) + xi);
+    if (intersecta) dentro = !dentro;
+  }
+  return dentro;
+}
+
+function pontoNoEstado(lat, lng, geometry) {
+  if (!geometry) return false;
+  if (geometry.type === 'Polygon') {
+    if (!pontoNoAnel(lng, lat, geometry.coordinates[0])) return false;
+    for (let i = 1; i < geometry.coordinates.length; i++) {
+      if (pontoNoAnel(lng, lat, geometry.coordinates[i])) return false;
+    }
+    return true;
+  }
+  if (geometry.type === 'MultiPolygon') {
+    return geometry.coordinates.some(poly => {
+      if (!pontoNoAnel(lng, lat, poly[0])) return false;
+      for (let i = 1; i < poly.length; i++) {
+        if (pontoNoAnel(lng, lat, poly[i])) return false;
+      }
+      return true;
+    });
+  }
+  return false;
+}
+
+
+const OPACIDADE_NEVOA = 0.18;
+const OPACIDADE_ATIVA = 0.95;
+
+function opacidadeDoPino(lat, lng) {
+  if (estadoSelecionado) {
+    const dentro = pontoNoEstado(lat, lng, estadoSelecionado.feature.geometry);
+    return dentro ? OPACIDADE_ATIVA : 0.12;
+  }
+  return map.getZoom() >= 8 ? OPACIDADE_ATIVA : OPACIDADE_NEVOA;
+}
+
+function atualizarOpacidadePinos() {
+  camadaPinos.eachLayer(pino => {
+    if (!pino.getLatLng || !pino.setStyle || pino === marcadorTemporario) return;
+    const { lat, lng } = pino.getLatLng();
+    pino.setStyle({ fillOpacity: opacidadeDoPino(lat, lng) });
+  });
+}
+
+function selecionarEstado(layer, feature) {
+  estadoSelecionado = layer;
+  if (camadaEstados) {
+    camadaEstados.eachLayer(l => {
+      l.setStyle(l === layer ? estiloEstadoAtivo : estiloEstadoApagado);
+    });
+  }
+  map.fitBounds(layer.getBounds(), { padding: [24, 24] });
+  atualizarOpacidadePinos();
+}
+
+function limparSelecaoEstado(voltarZoomBrasil = true) {
+  estadoSelecionado = null;
+  if (camadaEstados) {
+    camadaEstados.eachLayer(l => l.setStyle(estiloEstadoPadrao));
+  }
+  if (voltarZoomBrasil) {
+    map.setView([-14.235, -51.925], 4, { animate: false });
+  }
+  atualizarOpacidadePinos();
+}
+
+let clickEstadoTimer = null;
+
+fetch(GEOJSON_ESTADOS_URL)
+  .then(r => {
+    if (!r.ok) throw new Error('Erro ao carregar contornos dos estados.');
+    return r.json();
+  })
+  .then(geojson => {
+    camadaEstados = L.geoJSON(geojson, {
+      style: estiloEstadoPadrao,
+      onEachFeature: (feature, layer) => {
+        const props = feature.properties || {};
+        const nome = props.name || props.NOME_UF || props.nome || '';
+        const sigla = props.sigla || props.SIGLA_UF || props.uf || '';
+        const rotulo = sigla ? `${nome.toUpperCase()} (${sigla})` : nome.toUpperCase();
+
+        if (rotulo) {
+          layer.bindTooltip(rotulo, {
+            sticky: true,
+            direction: 'top',
+            offset: [0, -8],
+            className: 'tooltip-estado'
+          });
+        }
+
+        layer.on({
+          mouseover: () => {
+            if (estadoSelecionado !== layer) {
+              layer.setStyle(estiloEstadoHover);
+            }
+          },
+          mouseout: () => {
+            if (estadoSelecionado === layer) {
+              layer.setStyle(estiloEstadoAtivo);
+            } else {
+              layer.setStyle(estadoSelecionado ? estiloEstadoApagado : estiloEstadoPadrao);
+            }
+          },
+          click: (e) => {
+            L.DomEvent.stopPropagation(e);
+            if (e.originalEvent && e.originalEvent.detail > 1) return;
+            clearTimeout(clickEstadoTimer);
+            clickEstadoTimer = setTimeout(() => {
+              if (estadoSelecionado === layer) {
+                limparSelecaoEstado(true);
+              } else {
+                selecionarEstado(layer, feature);
+              }
+            }, 260);
+          },
+          dblclick: () => {
+            clearTimeout(clickEstadoTimer);
+          }
+        });
+      }
+    }).addTo(map);
+    camadaEstados.bringToBack();
+  })
+  .catch(erro => console.error('Erro ao carregar estados:', erro));
+
+const camadaPinos = L.featureGroup().addTo(map);
+
+const estiloPino = {
+  radius: 4,
+  stroke: false,
+  fillColor: '#ffbd94',
+  fillOpacity: OPACIDADE_NEVOA
+};
+
+const corPorVisibilidade = {
+  'Excelente': '#4da3ff',
+  'Boa': '#35d07f',
+  'Moderada': '#f2d43d',
+  'Baixa': '#ff8c32',
+  'Muito Baixa': '#ff4d4d',
+  'Não sei informar': '#9aa4b8'
+};
+
+function estiloDoPino(visibilidade) {
+  return { ...estiloPino, fillColor: corPorVisibilidade[visibilidade] || corPorVisibilidade['Não sei informar'] };
+}
+
+// Tamanho e opacidade dos pinos acompanham o zoom
 function ajustarPinos() {
   const z = map.getZoom();
-  const t = Math.max(0, Math.min(1, (z - 6) / 8)); // 0 (longe) → 1 (perto)
-  const el = map.getContainer();
-  el.style.setProperty('--pino-size', (4 + 10 * t).toFixed(1) + 'px');
-  el.style.setProperty('--pino-glow', (2 + 10 * t).toFixed(1) + 'px');
-  el.classList.toggle('zoom-longe', z < 9);
+  const t = Math.max(0, Math.min(1, (z - 4) / 10)); // 0 (longe) → 1 (perto)
+  const raio = Number((2.5 + 5.5 * t).toFixed(1));
+  estiloPino.radius = raio;
+  camadaPinos.eachLayer(layer => {
+    if (layer.setRadius) layer.setRadius(raio);
+  });
+  atualizarOpacidadePinos();
 }
 map.on('zoomend', ajustarPinos);
 ajustarPinos();
 
-map.on('popupopen', () => map.getContainer().classList.add('popup-open'));
-map.on('popupclose', () => map.getContainer().classList.remove('popup-open'));
+let popupAberto = null;
 
-const iconeEstrela = L.divIcon({
-  className: '',
-  html: '<div class="pino-pulsante"></div>',
-  iconSize: [14, 14],
-  iconAnchor: [7, 7],
-  popupAnchor: [0, -10]
+function ajustarAlturaPopup() {
+  if (!popupAberto) return;
+  const el = popupAberto.getElement();
+  const conteudo = el && el.querySelector('.leaflet-popup-content');
+  if (!conteudo) return;
+
+  const z = map.getZoom();
+  const t = Math.max(0, Math.min(1, (z - 4) / 6)); // 0 (longe) → 1 (perto)
+  const alturaPorZoom = Math.round(200 + 180 * t);
+
+  const pt = map.latLngToContainerPoint(popupAberto.getLatLng());
+  const espacoAcima = Math.max(140, Math.floor(pt.y - 56));
+  const limiteContainer = Math.max(140, map.getSize().y - 90);
+
+  conteudo.style.maxHeight = Math.min(alturaPorZoom, espacoAcima, limiteContainer) + 'px';
+  popupAberto.update();
+}
+
+map.on('popupopen', (e) => {
+  popupAberto = e.popup;
+  map.getContainer().classList.add('popup-open');
+  ajustarAlturaPopup();
 });
+
+map.on('popupclose', () => {
+  popupAberto = null;
+  map.getContainer().classList.remove('popup-open');
+});
+
+map.on('zoomend', ajustarAlturaPopup);
+
+
 
 const geocoderCtrl = L.Control.geocoder({
   defaultMarkGeocode: false,
@@ -106,7 +327,10 @@ const geocoderCtrl = L.Control.geocoder({
   errorMessage: "Endereço não encontrado.",
   geocoder: L.Control.Geocoder.nominatim({ geocodingQueryParams: { countrycodes: 'br' } })
 })
-.on('markgeocode', (e) => map.fitBounds(e.geocode.bbox))
+.on('markgeocode', (e) => {
+  limparSelecaoEstado(false);
+  map.fitBounds(e.geocode.bbox);
+})
 .addTo(map);
 
 (function syncGeocoderMobile() {
@@ -161,6 +385,7 @@ map.on('locationfound', function (e) {
     alert("Sua localização atual está fora dos limites do Brasil.");
     return;
   }
+  limparSelecaoEstado(false);
   if (circuloUsuario) map.removeLayer(circuloUsuario);
   map.flyTo(e.latlng, 16);
   circuloUsuario = L.circleMarker(e.latlng, {
@@ -193,6 +418,30 @@ function formatarBooleano(valor) {
 }
 
 function montarBalao(d) {
+  const veioDeMapaPublico =
+    d.locationType == null &&
+    d.isSafe == null &&
+    d.easyAccess == null &&
+    !d.uapSighting &&
+    !d.significantMoment &&
+    !d.observedAt;
+
+ if (veioDeMapaPublico) {
+    return `
+      <h3>${escaparHTML(d.name) || "Local sem nome"}</h3>
+      <div style="line-height: 1.5;">
+        <b>Visibilidade:</b> ${escaparHTML(d.starVisibility) || 'Não informada'}
+        <p class="aviso-publico">
+          Local puxado de mapas públicos. A segurança e a facilidade de acesso não foram verificadas, recomenda-se pesquisar antes.
+        </p>
+        <hr>
+        <div style="font-size: 11px; text-align: right; opacity: .75;">
+          ${d.createdAt ? `Adicionado em: ${new Date(d.createdAt).toLocaleString('pt-BR')}<br>` : ''}
+          Lat: ${Number(d.latitude).toFixed(4)} | Lng: ${Number(d.longitude).toFixed(4)}
+        </div>
+      </div>`;
+  }
+
   let avistamento = 'Não';
   if (d.uapSighting) {
     const quando = d.uapSightingDateTime ? new Date(d.uapSightingDateTime).toLocaleString('pt-BR') : 'Data não informada';
@@ -200,16 +449,12 @@ function montarBalao(d) {
   }
 
   const tipoLocal = escaparHTML(d.locationType) || 'Não informado';
-  const veioDeMapaPublico = d.locationType == null && d.isSafe == null && d.easyAccess == null;
-  const blocoAcessoSeguranca = veioDeMapaPublico
-    ? `<div style="margin: 6px 0; font-size: 12px; color: var(--mute);">Local puxado de mapas públicos. A segurança e a facilidade de acesso não foram verificadas, recomenda-se pesquisar antes.</div>`
-    : `<b>Seguro:</b> ${formatarBooleano(d.isSafe)} | <b>Acesso fácil:</b> ${formatarBooleano(d.easyAccess)}<br>`;
 
   return `
     <h3>${escaparHTML(d.name) || "Local sem nome"}</h3>
     <div style="line-height: 1.5;">
       <b>Tipo:</b> ${tipoLocal}<br>
-      ${blocoAcessoSeguranca}
+      <b>Seguro:</b> ${formatarBooleano(d.isSafe)} | <b>Acesso fácil:</b> ${formatarBooleano(d.easyAccess)}<br>
       <b>Visibilidade:</b> ${escaparHTML(d.starVisibility)}<br>
       ${d.observedAt ? `<b>Observado em:</b> ${new Date(d.observedAt).toLocaleDateString('pt-BR')}<br>` : ''}
       <b>Avistamento OVNI/UAP:</b> ${avistamento}
@@ -226,7 +471,17 @@ function montarBalao(d) {
 
 let marcadorTemporario = null;
 
+map.on('click', (e) => {
+  if (!estadoSelecionado || popupAberto) return;
+  if (e.originalEvent && e.originalEvent.detail > 1) return;
+  clearTimeout(clickEstadoTimer);
+  clickEstadoTimer = setTimeout(() => {
+    limparSelecaoEstado(true);
+  }, 260);
+});
+
 map.on('dblclick contextmenu', function (e) {
+  clearTimeout(clickEstadoTimer);
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
 
@@ -234,8 +489,8 @@ map.on('dblclick contextmenu', function (e) {
     alert("Local fora dos limites do Brasil.");
     return;
   }
-  if (marcadorTemporario) map.removeLayer(marcadorTemporario);
-  marcadorTemporario = L.marker([lat, lng], { icon: iconeEstrela }).addTo(map);
+  if (marcadorTemporario) camadaPinos.removeLayer(marcadorTemporario);
+  marcadorTemporario = L.circleMarker([lat, lng], { ...estiloPino, fillOpacity: OPACIDADE_ATIVA }).addTo(camadaPinos);
 
   const formulario = `
     <h3>Novo registro de local</h3>
@@ -301,7 +556,6 @@ map.on('dblclick contextmenu', function (e) {
     maxHeight: isDesktop
       ? Math.min(380, map.getSize().y - 200)
       : Math.max(200, Math.min(420, map.getSize().y - 110)),
-    keepInView: true,
     autoPanPaddingTopLeft: isDesktop ? L.point(20, 170) : L.point(10, 10),
     autoPanPaddingBottomRight: L.point(20, 20)
   }).setContent(formulario);
@@ -309,7 +563,7 @@ map.on('dblclick contextmenu', function (e) {
   marcadorTemporario.bindPopup(popupForm).openPopup();
   marcadorTemporario.on('popupclose', function () {
     if (marcadorTemporario) {
-      map.removeLayer(marcadorTemporario);
+      camadaPinos.removeLayer(marcadorTemporario);
       marcadorTemporario = null;
     }
   });
@@ -331,7 +585,7 @@ function parseRadioBooleano(nomeDoGrupo) {
 
 function salvarPonto(lat, lng) {
   if (document.getElementById('hp_check').value !== "") {
-    map.removeLayer(marcadorTemporario);
+    camadaPinos.removeLayer(marcadorTemporario);
     marcadorTemporario = null;
     return;
   }
@@ -401,10 +655,15 @@ const dataOvniInput = document.getElementById('data_ovni').value;
     return r.json();
   })
   .then(() => {
-    map.removeLayer(marcadorTemporario);
+    camadaPinos.removeLayer(marcadorTemporario);
     marcadorTemporario = null;
-    L.marker([lat, lng], { icon: iconeEstrela }).addTo(map)
-      .bindPopup(montarBalao(dadosParaAPI)).openPopup();
+    L.circleMarker([lat, lng], {
+      ...estiloDoPino(dadosParaAPI.starVisibility),
+      fillOpacity: opacidadeDoPino(lat, lng)
+    })
+      .addTo(camadaPinos)
+      .bindPopup(montarBalao(dadosParaAPI))
+      .openPopup();
   })
   .catch(erro => {
     console.error(erro);
@@ -431,9 +690,15 @@ function carregarPontosDoBanco() {
       if (!r.ok) throw new Error('Erro ao buscar os pontos.');
       return r.json();
     })
-    .then(lista => lista.forEach(p =>
-      L.marker([p.latitude, p.longitude], { icon: iconeEstrela }).addTo(map).bindPopup(montarBalao(p))
-    ))
+    .then(lista => lista.forEach(p => {
+      L.circleMarker([p.latitude, p.longitude], {
+        ...estiloDoPino(p.starVisibility),
+        fillOpacity: opacidadeDoPino(p.latitude, p.longitude)
+      })
+        .on('click', L.DomEvent.stopPropagation)
+        .addTo(camadaPinos)
+        .bindPopup(montarBalao(p));
+    }))
     .catch(erro => console.error("Erro ao carregar o mapa inicial:", erro));
 }
 
