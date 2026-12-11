@@ -706,8 +706,17 @@ function carregarPontosDoBanco() {
 
 carregarPontosDoBanco();
 
-window.addEventListener('resize', () => map.invalidateSize());
-window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
+const recalcularMapa = () => map.invalidateSize({ animate: false });
+
+window.addEventListener('resize', recalcularMapa);
+window.addEventListener('orientationchange', () => setTimeout(recalcularMapa, 250));
+window.addEventListener('load', recalcularMapa);
+requestAnimationFrame(recalcularMapa);
+
+const mapEl = document.getElementById('map-container');
+if (mapEl && 'ResizeObserver' in window) {
+  new ResizeObserver(recalcularMapa).observe(mapEl);
+}
 
 // ===== TOGGLE SWITCH DA LUA (CLIQUE OU DESLIZE SUAVE) =====
 (function iniciarSlideLua() {
