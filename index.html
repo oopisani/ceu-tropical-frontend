@@ -5,75 +5,26 @@
 <meta name="google-site-verification" content="en1v8FP6cXB3rb-WRkIAEUWRfBAA1P9zMKqZOr1N0Ig" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Astro Mapa</title>
+<title>Céu Tropical</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
-<link rel="stylesheet" href="style.css">
-
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
-
-<style>
-  /* dica de privacidade */
   #como-usar .dica-privacidade {
-    margin-top: 10px;
-    font-size: 0.92em;
-    color: var(--mute);
+    margin-top: 14px;
+    font-size: 0.95em;
+    line-height: 1.65;
+    text-align: left;
+    color: #ffffff;
   }
-  #como-usar .dica-privacidade .dica-rotulo {
-    color: var(--peach);
-    font-weight: 700;
+#como-usar .dica-privacidade .dica-rotulo {
+    font-family: var(--ui);
+    color: var(--ice);
+    font-weight: 600;
   }
-
-  /* caixa "O céu muda!" */
-  #como-usar .nota-ceu {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  #como-usar .nota-arte {
-    flex: 0 0 auto;
-    width: 84px;
-    height: auto;
-    image-rendering: pixelated;
-    filter: drop-shadow(0 0 8px rgba(157, 184, 255, 0.25));
-  }
-  #como-usar .nota-texto p { margin: 4px 0 0; }
-
-  /* animação: céu urbano → céu escuro → céu urbano */
-  .arte-ceu      { fill: #4a3560; animation: arte-ceu 8s infinite ease-in-out; }
-  .arte-brilho   { opacity: .5;   animation: arte-brilho 8s infinite ease-in-out; }
-  .arte-estrelas { opacity: 0;    animation: arte-estrelas 8s infinite ease-in-out; }
-
-  @keyframes arte-ceu {
-    0%, 15%  { fill: #4a3560; }
-    50%, 65% { fill: #050816; }
-    100%     { fill: #4a3560; }
-  }
-  @keyframes arte-brilho {
-    0%, 15%  { opacity: .5; }
-    50%, 65% { opacity: 0; }
-    100%     { opacity: .5; }
-  }
-  @keyframes arte-estrelas {
-    0%, 15%  { opacity: 0; }
-    50%, 65% { opacity: 1; }
-    100%     { opacity: 0; }
-  }
-
-  /* quem prefere sem movimento vê só o céu escuro e estrelado */
-  @media (prefers-reduced-motion: reduce) {
-    .arte-ceu, .arte-brilho, .arte-estrelas { animation: none; }
-    .arte-ceu { fill: #050816; }
-    .arte-brilho { opacity: 0; }
-    .arte-estrelas { opacity: 1; }
-  }
-</style>
-
-
 </style>
 </head>
 
@@ -81,36 +32,50 @@
 <body class="modo-home">
 
 <header class="site-header">
-  <a class="brand" href="#inicio" onclick="event.preventDefault(); abrirTela('inicio')">
-    <svg class="brand-ico" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
-      <rect x="3" y="0" width="1" height="7" fill="#67e8f9"/>
-      <rect x="0" y="3" width="7" height="1" fill="#67e8f9"/>
-      <rect x="2" y="2" width="3" height="3" fill="#15c7f9"/>
-      <rect x="3" y="3" width="1" height="1" fill="#ffffff"/>
+  <a class="brand" href="#inicio" onclick="event.preventDefault(); abrirTela('inicio')" aria-label="Início">
+    <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <polygon points="12,1 23,12 12,23 1,12" fill="#facc15"/>
     </svg>
-    Astro Mapa
   </a>
-  <nav class="nav" aria-label="Navegação principal">
-    <a class="l" data-tela="como-usar" href="#como-usar">Como usar</a>
-    <a class="l" data-tela="poluicao" href="#poluicao">Saiba mais</a>
-    <a class="l" data-tela="mapa" href="#mapa">Mapa</a>
-    <a class="l" data-tela="sobre" href="#sobre">Sobre</a>
+
+ <nav class="nav" aria-label="Navegação principal">
+    <a class="l" data-tela="como-usar" href="#como-usar">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Como usar
+    </a>
+    <a class="l" data-tela="poluicao" href="#poluicao">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.7 2.1L22 18l-2.3.9L19 21l-.7-2.1L16 18l2.3-.9L19 15z"/></svg>
+      Saiba mais
+    </a>
+    <a class="l" data-tela="mapa" href="#mapa">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Mapa
+    </a>
+    <a class="l" data-tela="sobre" href="#sobre">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Sobre
+    </a>
   </nav>
 </header>
 
 <!-- TELA 1: INÍCIO (ESTÁTICO, TELA CHEIA) -->
 <main id="view-home">
   <div class="hero-conteudo">
-    <h1 class="hero-titulo">Cada ponto <span>guarda um céu</span>.</h1>
-    <p class="hero-lead">Adicione um ponto ao mapa, relate a visibilidade das estrelas na sua região e ajude a revelar onde a noite ainda resiste no Brasil.</p>
+    <img src="logo.png" alt="Céu Tropical" class="hero-logo">
+    <p class="hero-subtitulo">Redescubra e ajude a manter os <span class="destaque-ceu">céus</span><br><span class="destaque-ceu">noturnos</span> do país</p>
     <div class="hero-acoes">
-      <button type="button" class="btn-explorar-mapa" onclick="abrirTela('mapa')">
-        Estou pronto
-        <svg class="seta-explorar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <polyline points="14 6 20 12 14 18"></polyline>
-        </svg>
-      </button>
+      <div id="slide-explorar" class="btn-explorar-mapa" role="switch" aria-checked="false" tabindex="0" aria-label="Ativar para abrir o mapa">
+        <span class="estrelas-btn" aria-hidden="true">
+          <span class="est e1"></span>
+          <span class="est e2"></span>
+          <span class="est e3"></span>
+          <span class="est e4"></span>
+        </span>
+        <span class="lua-toggle" aria-hidden="true">
+          <span class="cratera c1"></span>
+          <span class="cratera c2"></span>
+        </span>
+      </div>
     </div>
   </div>
 </main>
@@ -131,23 +96,21 @@
 
 <!-- TELA 3: COMO USAR -->
 <div id="view-como-usar" class="tela-interna tela-oculta">
-   <section id="como-usar" class="conteudo-box">
+  <section id="como-usar" class="conteudo-box">
     <h2>Como usar</h2>
-    <p style="margin: 0 0 28px; color: var(--mute);">O Astro Mapa é aberto e colaborativo, sem necessidade de cadastro. Explore registros existentes ou adicione novos pontos de observação em qualquer lugar do Brasil.</p>
 
     <div class="step">
-      <i>1</i>
+      <span class="step-num" aria-hidden="true">1</span>
       <div>
-        <b>Procure o seu céu</b>
-                <p>Clique em "Minha localização" para centralizar o mapa onde você está ou pesquise cidades, praias, mirantes, serras e outros lugares.</p>
-        <p class="dica-privacidade"><span class="dica-rotulo">Dica:</span> Para registrar o céu de casa ou do trabalho, você pode marcar um ponto público por perto, como uma praça ou um mirante, em vez do endereço exato.</p>
+        <b>Procure um ponto</b>
+        <p>Navegue pelo mapa e clique nos pontos que achar interessantes.</p>
       </div>
     </div>
 
     <div class="step">
-      <i>2</i>
+      <span class="step-num" aria-hidden="true">2</span>
       <div>
-        <b>Deixe o seu pino</b>
+        <b>Deixe seu pino</b>
         <div class="pino-modos">
           <div class="pino-modo">
             <svg viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true">
@@ -163,7 +126,7 @@
             </svg>
             <div>
               <strong>No PC</strong>
-              <span>Dê dois cliques ou clique com o botão direito no local escolhido.</span>
+              <span>Dois cliques ou botão direito no local.</span>
             </div>
           </div>
           <div class="pino-modo">
@@ -183,87 +146,26 @@
             </div>
           </div>
         </div>
-        <p>Informe o tipo de lugar, o acesso, a segurança e a visibilidade das estrelas. Se quiser, adicione um relato ou registre um avistamento incomum (OVNI/UAP).</p>
+        <p>Use "Minha localização" para centralizar o mapa, ou pesquise cidades, praias, serras e mirantes.</p>
+        <p class="dica-privacidade"><span class="dica-rotulo">Dica</span>: Para registrar o céu de casa, marque um ponto público por perto, como uma praça ou mirante, em vez do endereço exato.</p>
         <div class="nota-ceu">
-          <svg class="nota-arte" viewBox="0 0 20 16" shape-rendering="crispEdges" role="img" aria-label="Um céu que alterna entre iluminado pela cidade e escuro, cheio de estrelas">
-            <!-- moldura -->
-            <rect x="0" y="0" width="20" height="16" fill="#9db8ff"/>
-            <!-- céu (muda de cor) -->
-            <rect class="arte-ceu" x="1" y="1" width="18" height="11"/>
-            <!-- estrelas que sempre aparecem -->
-            <rect x="3" y="3" width="1" height="1" fill="#fff"/>
-            <rect x="15" y="2" width="1" height="1" fill="#fff"/>
-            <!-- estrelas que surgem quando escurece -->
-            <g class="arte-estrelas">
-              <rect x="6" y="2" width="1" height="1" fill="#8efdfe"/>
-              <rect x="9" y="4" width="1" height="1" fill="#fff"/>
-              <rect x="12" y="3" width="1" height="1" fill="#8efdfe"/>
-              <rect x="17" y="5" width="1" height="1" fill="#fff"/>
-              <rect x="4" y="6" width="1" height="1" fill="#fff"/>
-              <rect x="14" y="7" width="1" height="1" fill="#8efdfe"/>
-              <rect x="8" y="7" width="1" height="1" fill="#fff"/>
-              <rect x="2" y="9" width="1" height="1" fill="#8efdfe"/>
-              <rect x="16" y="9" width="1" height="1" fill="#fff"/>
-              <rect x="11" y="6" width="1" height="1" fill="#ffbd94"/>
-            </g>
-            <!-- brilho da cidade no horizonte -->
-            <rect class="arte-brilho" x="1" y="9" width="18" height="3" fill="#ffbd94"/>
-            <!-- morro e chão -->
-            <rect x="5" y="11" width="6" height="1" fill="#02030b"/>
-            <rect x="6" y="10" width="4" height="1" fill="#02030b"/>
-            <rect x="1" y="12" width="18" height="3" fill="#02030b"/>
-          </svg>
-          <div class="nota-texto">
-            <b>O céu muda!</b>
-            <p>Cada pino representa as condições observadas naquele momento. Você também pode registrar experiências passadas, informando a data aproximada da observação.</p>
-          </div>
+          <b>O céu muda!</b>
+          <p>Cada ponto representa as condições daquele momento. Vale sempre conferir as condições climáticas antes de visitar.</p>
         </div>
       </div>
     </div>
 
-    <div class="step" style="margin-bottom: 0;">
-      <i>3</i>
+    <div class="step">
+      <span class="step-num" aria-hidden="true">3</span>
       <div>
-        <b>Olhe para cima</b>
-        <p>Toque nos pontos para conhecer as condições do céu, ler relatos e consultar coordenadas. Use os registros para descobrir novos lugares e planejar sua próxima observação.</p>
-      </div>
-    </div>
-
-    <div class="preservar">
-      <svg class="preservar-arte" viewBox="0 0 21 15" shape-rendering="crispEdges" role="img" aria-label="Uma estrela brilhando sobre uma pequena muda nascendo da terra">
-        <rect x="2" y="2" width="1" height="1" fill="#9db8ff" opacity=".7"/>
-        <rect x="17" y="1" width="1" height="1" fill="#9db8ff" opacity=".7"/>
-        <rect x="4" y="6" width="1" height="1" fill="#67e8f9" opacity=".6"/>
-        <rect x="16" y="5" width="1" height="1" fill="#67e8f9" opacity=".6"/>
-        <rect x="19" y="7" width="1" height="1" fill="#9db8ff" opacity=".5"/>
-        <rect x="1" y="9" width="1" height="1" fill="#9db8ff" opacity=".5"/>
-        <rect x="10" y="0" width="1" height="5" fill="#ffbd94"/>
-        <rect x="8" y="2" width="5" height="1" fill="#ffbd94"/>
-        <rect x="10" y="2" width="1" height="1" fill="#fff"/>
-        <rect x="10" y="5" width="1" height="1" fill="#ffbd94" opacity=".55"/>
-        <rect x="10" y="6" width="1" height="1" fill="#ffbd94" opacity=".3"/>
-        <rect x="7" y="7" width="2" height="1" fill="#86efac"/>
-        <rect x="8" y="8" width="2" height="1" fill="#4ade80"/>
-        <rect x="12" y="7" width="2" height="1" fill="#86efac"/>
-        <rect x="11" y="8" width="2" height="1" fill="#4ade80"/>
-        <rect x="10" y="9" width="1" height="3" fill="#4ade80"/>
-        <rect x="3" y="12" width="15" height="1" fill="#4ade80"/>
-        <rect x="1" y="13" width="19" height="2" fill="#1b2550"/>
-        <rect x="1" y="13" width="19" height="1" fill="#2a3875"/>
-      </svg>
-
-      <div class="preservar-texto">
-        <h3>Preserve o que você encontrou</h3>
-        <p>O Astro Mapa busca valorizar os lugares onde ainda podemos contemplar o céu e incentivar discussões sobre sua preservação no Brasil.</p>
-        <p>Os pontos são referências de observação, não convites à exploração irresponsável.</p>
-        <p><b>Ao visitar um local:</b></p>
-        <ul>
-          <li>Respeite a natureza, a fauna e as comunidades do entorno.</li>
-          <li>Não deixe lixo nem provoque danos ou depredações.</li>
+        <b>Preserve o que você descobriu</b>
+        <p class="step-subtitulo">Ao visitar um local</p>
+        <ul class="step-lista">
+          <li>Respeite a natureza, a fauna e as comunidades locais.</li>
+          <li>Não deixe lixo nem cause danos.</li>
           <li>Evite som alto e comportamentos que perturbem o ambiente.</li>
-          <li>Respeite propriedades privadas e as regras de acesso.</li>
+          <li>Respeite propriedades privadas e regras de acesso.</li>
         </ul>
-        <p class="preservar-fecho">Esses lugares são de todos. Ajude a preservá-los para que outras pessoas também possam apreciá-los.</p>
       </div>
     </div>
   </section>
@@ -272,34 +174,27 @@
 <!-- TELA 4: EXPLORE O ASSUNTO (POLUIÇÃO LUMINOSA) -->
 <div id="view-poluicao" class="tela-interna tela-oculta">
   <section id="poluicao" class="conteudo-box">
-    <h2>Poluição luminosa</h2>
-    <p>Poluição luminosa é o excesso ou mau uso de luz artificial à noite, vindo de postes, fachadas, painéis de LED e estacionamentos. Esse brilho se espalha pela atmosfera (<em>skyglow</em>), apaga as estrelas e altera ciclos naturais que existem há milhares de anos.</p>
+    <h2>O que é poluição luminosa?</h2>
+    <p>A poluição luminosa é o excesso ou uso inadequado de luz artificial, proveniente de fontes como postes, fachadas, painéis e sinalizações. Ela altera ecossistemas, pode prejudicar a saúde, ilumina a atmosfera e reduz a visibilidade das estrelas e a qualidade da observação astronômica.</p>
 
     <div class="skyscene"><svg viewBox="0 0 64 28" shape-rendering="crispEdges" role="img" aria-label="Uma pequena cidade à noite: um poste joga luz para o céu, formando o brilho do skyglow, enquanto uma pessoa passa caminhando"><defs><radialGradient id="g2" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#ffbd94" stop-opacity=".5"/><stop offset=".5" stop-color="#9db8ff" stop-opacity=".18"/><stop offset="1" stop-color="#9db8ff" stop-opacity="0"/></radialGradient><linearGradient id="u2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd7b5" stop-opacity=".55"/><stop offset="1" stop-color="#ffd7b5" stop-opacity="0"/></linearGradient></defs><ellipse cx="32" cy="28" rx="32" ry="22" fill="url(#g2)"/><polygon class="luz-cima" points="29,10 34,10 48,0 15,0" fill="url(#u2)"/><g class="estrelas-ceu" fill="#9db8ff"><rect x="4" y="2" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="60" y="11" width="1" height="1"/></g><g class="estrelas-ceu" fill="#ffd7b5" opacity=".7"><rect x="27" y="4" width="1" height="1"/><rect x="37" y="3" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/></g><g fill="#050816"><rect x="2" y="16" width="7" height="10"/><rect x="10" y="12" width="6" height="14"/><rect x="17" y="18" width="6" height="8"/><rect x="42" y="15" width="7" height="11"/><rect x="50" y="10" width="7" height="16"/><rect x="58" y="17" width="5" height="9"/></g><g fill="#ffd7b5"><rect x="4" y="18" width="1" height="1"/><rect x="6" y="21" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="19" y="21" width="1" height="1"/><rect x="44" y="18" width="1" height="1"/><rect x="46" y="22" width="1" height="1"/><rect x="52" y="13" width="1" height="1"/><rect x="54" y="18" width="1" height="1"/><rect x="60" y="20" width="1" height="1"/></g><rect x="0" y="26" width="64" height="2" fill="#0b1030"/><polygon points="30,12 33,12 43,26 20,26" fill="#ffbd94" opacity=".13"/><rect x="31" y="11" width="1" height="15" fill="#3a4a7a"/><rect x="29" y="10" width="5" height="1" fill="#3a4a7a"/><rect x="30" y="11" width="3" height="1" fill="#fff1e6"/><rect x="38" y="20" width="2" height="2" fill="#ffd7b5"/><rect x="37" y="22" width="4" height="3" fill="#9db8ff"/><rect x="37" y="25" width="1" height="1" fill="#5a6aa8"/><rect x="40" y="25" width="1" height="1" fill="#5a6aa8"/></svg></div>
 
-    <h3>Como isso afeta nosso dia a dia?</h3>
+    <h3>Impacto nos humanos</h3>
     <div class="moon-box">
-      <div class="sp"><svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="4" height="1" fill="#f1e6c2"/><rect x="2" y="1" width="4" height="1" fill="#f1e6c2"/><rect x="1" y="2" width="4" height="1" fill="#f1e6c2"/><rect x="1" y="3" width="3" height="1" fill="#f1e6c2"/><rect x="0" y="4" width="4" height="1" fill="#f1e6c2"/><rect x="0" y="5" width="4" height="1" fill="#f1e6c2"/><rect x="0" y="6" width="4" height="1" fill="#f1e6c2"/><rect x="1" y="7" width="3" height="1" fill="#f1e6c2"/><rect x="1" y="8" width="4" height="1" fill="#f1e6c2"/><rect x="2" y="9" width="4" height="1" fill="#f1e6c2"/><rect x="3" y="10" width="4" height="1" fill="#f1e6c2"/></svg></div>
-      <div><p>A escuridão calibra nosso ritmo circadiano (sono e vigília). Estudos sobre ALAN (<em>Artificial Light At Night</em>) mostram que a superexposição à luz urbana rompe esse relógio biológico e está ligada ao aumento de ansiedade e depressão. Além disso, perder o céu estrelado nos priva do <em>awe</em> (deslumbramento), um regulador natural que reduz o estresse e acalma a mente.</p></div>
+      <div class="sp"><svg viewBox="0 0 64 28" shape-rendering="crispEdges" role="img" aria-label="Cena minimalista em pixel art de uma família na entrada de uma caverna, com lança de caça e fogueira no chão, olhando para o céu estrelado sobre montanhas e floresta"><defs><radialGradient id="fogo-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffbd94" stop-opacity=".42"/><stop offset=".55" stop-color="#ff8c32" stop-opacity=".14"/><stop offset="1" stop-color="#ff8c32" stop-opacity="0"/></radialGradient></defs><circle cx="34" cy="24" r="16" fill="url(#fogo-glow)"/><g fill="#9db8ff"><rect x="28" y="3" width="1" height="1"/><rect x="36" y="2" width="1" height="1"/><rect x="45" y="4" width="1" height="1"/><rect x="54" y="3" width="1" height="1"/><rect x="59" y="7" width="1" height="1"/><rect x="32" y="8" width="1" height="1"/><rect x="49" y="9" width="1" height="1"/></g><g fill="#ffd7b5" opacity=".8"><rect x="23" y="5" width="1" height="1"/><rect x="41" y="6" width="1" height="1"/><rect x="57" y="11" width="1" height="1"/></g><g fill="#8efdfe" opacity=".85"><rect x="39" y="3" width="1" height="1"/><rect x="51" y="5" width="1" height="1"/></g><polygon points="24,22 36,12 45,18 53,13 64,22 64,26 24,26" fill="#131c42"/><polygon points="36,12 39,15 35,16" fill="#1d2b5e"/><polygon points="53,13 56,16 52,17" fill="#1d2b5e"/><g fill="#091526"><rect x="27" y="21" width="1" height="1"/><rect x="26" y="22" width="3" height="2"/><rect x="25" y="24" width="5" height="2"/><rect x="42" y="20" width="1" height="1"/><rect x="41" y="21" width="3" height="2"/><rect x="40" y="23" width="5" height="3"/><rect x="48" y="21" width="1" height="1"/><rect x="47" y="22" width="3" height="2"/><rect x="46" y="24" width="5" height="2"/><rect x="55" y="19" width="1" height="1"/><rect x="54" y="20" width="3" height="2"/><rect x="53" y="22" width="5" height="2"/><rect x="52" y="24" width="7" height="2"/><rect x="61" y="21" width="1" height="1"/><rect x="60" y="22" width="3" height="4"/></g><g fill="#050816"><rect x="0" y="0" width="26" height="2"/><rect x="0" y="2" width="19" height="2"/><rect x="0" y="4" width="13" height="2"/><rect x="0" y="6" width="9" height="3"/><rect x="0" y="9" width="6" height="5"/><rect x="0" y="14" width="5" height="12"/></g><g fill="#161f42"><rect x="19" y="2" width="7" height="1"/><rect x="13" y="4" width="6" height="1"/><rect x="9" y="6" width="4" height="1"/><rect x="6" y="9" width="3" height="1"/><rect x="5" y="14" width="1" height="12"/></g><rect x="0" y="26" width="64" height="2" fill="#0b1030"/><rect x="9" y="15" width="1" height="11" fill="#8a6548"/><rect x="9" y="12" width="1" height="1" fill="#e3f1ff"/><rect x="8" y="13" width="3" height="2" fill="#a8ecf5"/><rect x="11" y="19" width="2" height="1" fill="#3b2820"/><rect x="11" y="20" width="1" height="2" fill="#3b2820"/><rect x="12" y="20" width="2" height="2" fill="#ffd7b5"/><rect x="10" y="22" width="1" height="1" fill="#ffd7b5"/><rect x="11" y="22" width="3" height="3" fill="#a07a5c"/><rect x="11" y="25" width="1" height="1" fill="#ffd7b5"/><rect x="13" y="25" width="1" height="1" fill="#ffd7b5"/><rect x="16" y="19" width="2" height="1" fill="#4a3228"/><rect x="16" y="20" width="1" height="3" fill="#4a3228"/><rect x="17" y="20" width="2" height="2" fill="#ffd7b5"/><rect x="16" y="22" width="3" height="3" fill="#c89d7c"/><rect x="17" y="25" width="1" height="1" fill="#ffd7b5"/><rect x="19" y="25" width="1" height="1" fill="#ffd7b5"/><rect x="21" y="22" width="1" height="1" fill="#3b2820"/><rect x="22" y="22" width="1" height="2" fill="#ffd7b5"/><rect x="21" y="24" width="2" height="1" fill="#a07a5c"/><rect x="23" y="23" width="1" height="1" fill="#ffd7b5"/><rect x="21" y="25" width="1" height="1" fill="#ffd7b5"/><rect x="23" y="25" width="1" height="1" fill="#ffd7b5"/><rect x="32" y="25" width="5" height="1" fill="#3a4a7a"/><rect x="33" y="25" width="3" height="1" fill="#8a6548"/><g class="cone"><rect x="33" y="23" width="3" height="2" fill="#ff8c32"/><rect x="34" y="22" width="1" height="1" fill="#ff8c32"/><rect x="34" y="23" width="1" height="2" fill="#fff1e6"/><rect x="35" y="20" width="1" height="1" fill="#ffbd94"/></g></svg></div>
+      <div><p>A exposição excessiva à luz artificial durante a noite pode desregular o ritmo circadiano, interferindo no sono e no bem-estar. Além disso, <span class="cor">a perda do céu estrelado nos distancia de uma conexão ancestral com a natureza, presente há milênios na cultura, na orientação e nas formas humanas de compreender o mundo.</span></p></div>
     </div>
 
-    <h3>E os animais?</h3>
-    <p>Grande parte da fauna depende da escuridão para sobreviver:</p>
+    <h3>Nos animais</h3>
     <div class="animais-grid">
-      <div class="animal-card"><div class="sp"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="3" height="1" fill="#9fe3c1"/><rect x="2" y="1" width="5" height="1" fill="#9fe3c1"/><rect x="0" y="2" width="1" height="1" fill="#9fe3c1"/><rect x="2" y="2" width="5" height="1" fill="#8fd9b6"/><rect x="8" y="2" width="1" height="1" fill="#9fe3c1"/><rect x="0" y="3" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="3" y="3" width="1" height="1" fill="#5aa88a"/><rect x="4" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="5" y="3" width="1" height="1" fill="#5aa88a"/><rect x="6" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="7" y="3" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="4" width="2" height="1" fill="#8fd9b6"/><rect x="4" y="4" width="1" height="1" fill="#5aa88a"/><rect x="5" y="4" width="2" height="1" fill="#8fd9b6"/><rect x="0" y="5" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="3" y="5" width="1" height="1" fill="#5aa88a"/><rect x="4" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="5" y="5" width="1" height="1" fill="#5aa88a"/><rect x="6" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="7" y="5" width="2" height="1" fill="#9fe3c1"/><rect x="0" y="6" width="1" height="1" fill="#9fe3c1"/><rect x="2" y="6" width="5" height="1" fill="#8fd9b6"/><rect x="8" y="6" width="1" height="1" fill="#9fe3c1"/><rect x="3" y="7" width="3" height="1" fill="#8fd9b6"/><rect x="4" y="8" width="1" height="1" fill="#9fe3c1"/></svg></div><h4>Tartarugas marinhas</h4><p>Filhotes se guiam pela luz natural do oceano; luzes na praia os atraem para a cidade.</p></div>
-      <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="#9db8ff"/><rect x="9" y="0" width="1" height="1" fill="#9db8ff"/><rect x="0" y="1" width="3" height="1" fill="#9db8ff"/><rect x="8" y="1" width="3" height="1" fill="#9db8ff"/><rect x="1" y="2" width="4" height="1" fill="#9db8ff"/><rect x="6" y="2" width="4" height="1" fill="#9db8ff"/><rect x="2" y="3" width="7" height="1" fill="#9db8ff"/><rect x="4" y="4" width="3" height="1" fill="#9db8ff"/><rect x="5" y="5" width="1" height="1" fill="#9db8ff"/></svg></div><h4>Aves migratórias</h4><p>Usam o céu para navegar; a claridade urbana desorienta rotas e causa colisões com prédios.</p></div>
+      <div class="animal-card"><div class="sp"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="3" height="1" fill="#9fe3c1"/><rect x="2" y="1" width="5" height="1" fill="#9fe3c1"/><rect x="0" y="2" width="1" height="1" fill="#9fe3c1"/><rect x="2" y="2" width="5" height="1" fill="#8fd9b6"/><rect x="8" y="2" width="1" height="1" fill="#9fe3c1"/><rect x="0" y="3" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="3" y="3" width="1" height="1" fill="#5aa88a"/><rect x="4" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="5" y="3" width="1" height="1" fill="#5aa88a"/><rect x="6" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="7" y="3" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="4" width="2" height="1" fill="#8fd9b6"/><rect x="4" y="4" width="1" height="1" fill="#5aa88a"/><rect x="5" y="4" width="2" height="1" fill="#8fd9b6"/><rect x="0" y="5" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="3" y="5" width="1" height="1" fill="#5aa88a"/><rect x="4" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="5" y="5" width="1" height="1" fill="#5aa88a"/><rect x="6" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="7" y="5" width="2" height="1" fill="#9fe3c1"/><rect x="0" y="6" width="1" height="1" fill="#9fe3c1"/><rect x="2" y="6" width="5" height="1" fill="#8fd9b6"/><rect x="8" y="6" width="1" height="1" fill="#9fe3c1"/><rect x="3" y="7" width="3" height="1" fill="#8fd9b6"/><rect x="4" y="8" width="1" height="1" fill="#9fe3c1"/></svg></div><h4>Tartarugas marinhas</h4><p>Filhotes se guiam pela luz natural do oceano. Luzes na praia os atraem para a cidade.</p></div>
+      <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="#9db8ff"/><rect x="9" y="0" width="1" height="1" fill="#9db8ff"/><rect x="0" y="1" width="3" height="1" fill="#9db8ff"/><rect x="8" y="1" width="3" height="1" fill="#9db8ff"/><rect x="1" y="2" width="4" height="1" fill="#9db8ff"/><rect x="6" y="2" width="4" height="1" fill="#9db8ff"/><rect x="2" y="3" width="7" height="1" fill="#9db8ff"/><rect x="4" y="4" width="3" height="1" fill="#9db8ff"/><rect x="5" y="5" width="1" height="1" fill="#9db8ff"/></svg></div><h4>Aves migratórias</h4><p>Usam o céu para navegar. A claridade urbana desorienta rotas e causa colisões com prédios.</p></div>
       <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="3" height="1" fill="#ffd7b5"/><rect x="7" y="0" width="3" height="1" fill="#ffd7b5"/><rect x="0" y="1" width="5" height="1" fill="#ffd7b5"/><rect x="6" y="1" width="5" height="1" fill="#ffd7b5"/><rect x="0" y="2" width="5" height="1" fill="#ffd7b5"/><rect x="5" y="2" width="1" height="1" fill="#a07a5c"/><rect x="6" y="2" width="5" height="1" fill="#ffd7b5"/><rect x="1" y="3" width="4" height="1" fill="#ffd7b5"/><rect x="5" y="3" width="1" height="1" fill="#a07a5c"/><rect x="6" y="3" width="4" height="1" fill="#ffd7b5"/><rect x="2" y="4" width="3" height="1" fill="#ffd7b5"/><rect x="5" y="4" width="1" height="1" fill="#a07a5c"/><rect x="6" y="4" width="3" height="1" fill="#ffd7b5"/><rect x="3" y="5" width="2" height="1" fill="#ffd7b5"/><rect x="6" y="5" width="2" height="1" fill="#ffd7b5"/></svg></div><h4>Insetos noturnos</h4><p>Atraídos por lâmpadas, perdem seus padrões de voo, alimentação e reprodução.</p></div>
       <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 5" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="#b4a7e8"/><rect x="10" y="0" width="1" height="1" fill="#b4a7e8"/><rect x="0" y="1" width="2" height="1" fill="#b4a7e8"/><rect x="3" y="1" width="1" height="1" fill="#b4a7e8"/><rect x="7" y="1" width="1" height="1" fill="#b4a7e8"/><rect x="9" y="1" width="2" height="1" fill="#b4a7e8"/><rect x="0" y="2" width="11" height="1" fill="#b4a7e8"/><rect x="1" y="3" width="2" height="1" fill="#b4a7e8"/><rect x="4" y="3" width="3" height="1" fill="#b4a7e8"/><rect x="8" y="3" width="2" height="1" fill="#b4a7e8"/><rect x="2" y="4" width="1" height="1" fill="#b4a7e8"/><rect x="5" y="4" width="1" height="1" fill="#b4a7e8"/><rect x="8" y="4" width="1" height="1" fill="#b4a7e8"/></svg></div><h4>Mamíferos noturnos</h4><p>Alteram rotas de caça e circulação para fugir de áreas iluminadas.</p></div>
     </div>
 
-    <h3>O quanto do céu estamos perdendo?</h3>
-    <p>Um estudo liderado por Fabio Falchi (<em>Science Advances</em>, 2016) cruzou dados de satélites e mais de 35 mil observações para mapear o brilho artificial do céu:</p>
-    <div class="stats"><div><b>+80%</b><span>vive sob céus poluídos</span></div><div><b>+1/3</b><span>não vê a Via Láctea</span></div></div>
-    <figure class="mapfig"><img alt="Releitura ilustrativa em pixel art do mapa da luminosidade artificial do céu na América do Sul, inspirada em Falchi et al. (2016)" src="mapa-8.png" style="image-rendering:pixelated;filter:none"><figcaption>Releitura ilustrativa em pixel art inspirada em FALCHI et al. (2016)</figcaption></figure>
-    <p>No mapa, áreas em <b style="color:#ff6b6b">vermelho</b>, <b style="color:#f1e6c2">amarelo</b> e branco concentram a maior poluição (litoral e grandes centros do Sul e Sudeste). Já as regiões em azul-escuro e cinza indicam céus preservados.</p>
-
-    <h3>Como podemos mudar esse cenário?</h3>
-    <p>A poluição luminosa é um problema estrutural e <span class="cor">exige mais do que apagar a luz de casa</span>:</p>
+    <h3>O que podemos mudar</h3>
+    <p> A poluição luminosa exige soluções estruturais, que vão além de apagar as luzes de casa. <span class="cor"> É necessário repensar o uso da iluminação artificial por meio de políticas públicas, tecnologia e responsabilidade coletiva.</span></p>
     <ul class="ways">
       <li><b>Políticas públicas</b><br>Cobrar leis e fiscalização contra emissão excessiva de luz.</li>
       <li><b>Iluminação inteligente</b><br>Luminárias voltadas para o chão, sem desperdiçar luz para o céu.</li>
@@ -314,13 +209,12 @@
   <section id="sobre" class="conteudo-box">
     <h2>Sobre</h2>
     <div class="bio">
-      <p>O Astro Mapa nasceu de uma infância sob o céu aberto e de uma lição que aprendi aos <span style="font-family: var(--ui);">13</span> anos: a escuridão também precisa ser protegida.</p>
-      <figure class="cena"><svg viewBox="0 0 60 24" shape-rendering="crispEdges" role="img" aria-label="Uma tartaruga filhote caminhando em direção à luz de um poste, longe do mar"><rect x="0" y="17" width="22" height="7" fill="#1c2fb8"/><rect x="0" y="17" width="22" height="1" fill="#8efdfe"/><rect x="0" y="19" width="22" height="1" fill="#1491f0"/><rect x="22" y="21" width="38" height="3" fill="#0b1030"/><polygon class="cone" points="43,7 46,7 54,21 35,21" fill="#ffbd94" opacity=".2"/><rect x="48" y="4" width="1" height="18" fill="#3a4a7a"/><rect x="44" y="4" width="5" height="1" fill="#3a4a7a"/><rect x="43" y="5" width="3" height="2" fill="#ffbd94"/><rect x="38" y="19" width="4" height="2" fill="#9fe3c1"/><rect x="43" y="20" width="2" height="1" fill="#9fe3c1"/><rect x="38" y="21" width="1" height="1" fill="#9fe3c1"/><rect x="41" y="21" width="1" height="1" fill="#9fe3c1"/><rect x="6" y="3" width="1" height="1" fill="#9db8ff"/><rect x="18" y="7" width="1" height="1" fill="#a8ecf5"/><rect x="29" y="2" width="1" height="1" fill="#9db8ff"/></svg></figure>
+      <div class="bio">
+      <p>O Céu Tropical nasceu de uma infância sob o céu aberto e de uma lição que aprendi aos <span style="font-family: var(--ui);">13</span> anos: a escuridão também precisa ser protegida.</p>
       <p>Na época, descobri como a iluminação artificial nas praias desorienta filhotes de tartarugas marinhas, afastando-os do mar. Foi essa história que me inspirou a desenhar, a pedido da minha professora de Geografia, <b>um cartaz em defesa dos animais afetados pela poluição luminosa</b>, meu primeiro jeito de chamar atenção para um problema que quase ninguém percebia.</p>
-      <p>Anos depois, troquei o papel pelo código, mas mantive a mesma causa. O Astro Mapa surgiu da vontade de <b>unir tecnologia e ciência cidadã com um olhar voltado para o nosso próprio país</b>. O Brasil guarda uma imensidão de paisagens e alguns dos céus mais ricos do hemisfério sul, mas quase todas as ferramentas de astronomia acabam olhando lá para fora. Eu queria um espaço feito aqui, para valorizar o que é nosso, registrar como está a noite em cada canto do território e redescobrir onde as estrelas ainda resistem às luzes das cidades.</p>
-      <p>Criei este mapa para registrar céus, preservar memórias e lembrar que, acima do brilho urbano, <b>existe um universo inteiro que merece continuar visível</b>.</p>
+      <p>Anos depois, troquei o papel pelo código, mas mantive a mesma causa. O Céu Tropical surgiu da vontade de <b>unir tecnologia e ciência cidadã com um olhar voltado para o nosso próprio país</b>. O Brasil guarda uma imensidão de paisagens e alguns dos céus mais ricos do hemisfério sul, mas quase todas as ferramentas de astronomia acabam olhando lá para fora. Eu queria um espaço feito aqui, para valorizar o que é nosso, registrar como está a noite em cada canto do território e redescobrir onde as estrelas ainda resistem às luzes das cidades.</p>
       <p class="agradecimento">Dedicado a todos que ainda olham para cima.</p>
-      <footer>© 2026 Astro Mapa · Bruna Pisani</footer>
+      <footer>© 2026 Céu Tropical · Bruna Pisani</footer>
     </div>
   </section>
 </div>

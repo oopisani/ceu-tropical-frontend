@@ -24,7 +24,9 @@ function abrirTela(destino, atualizarHash = true) {
     el.classList.toggle('tela-oculta', nome !== chave);
   });
 
-  document.body.classList.toggle('modo-home', chave === 'inicio');
+  const travarRolagem = chave === 'inicio' || chave === 'mapa';
+  document.documentElement.classList.toggle('sem-rolagem', travarRolagem);
+  document.body.classList.toggle('modo-home', travarRolagem);
 
   navLinks.forEach(a => {
     if (a.dataset.tela === chave) {
@@ -706,6 +708,85 @@ carregarPontosDoBanco();
 
 window.addEventListener('resize', () => map.invalidateSize());
 window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
+
+// ===== TOGGLE SWITCH DA LUA (CLIQUE OU DESLIZE SUAVE) =====
+(function iniciarSlideLua() {
+  const trilha = document.getElementById('slide-explorar');
+  if (!trilha) return;
+  const lua = trilha.querySelector('.lua-toggle');
+
+  let arrastando = false;
+  let bloqueado = false;
+  let inicioX = 0;
+  let deslocamento = 0;
+  let moveu = false;
+
+  const maxDeslocamento = () => Math.max(0, trilha.clientWidth - lua.offsetWidth - 4);
+
+  function aplicarPosicao(x) {
+    const max = maxDeslocamento();
+    deslocamento = Math.max(0, Math.min(x, max));
+    const progresso = max ? deslocamento / max : 0;
+    lua.style.transform = `translateX(${deslocamento}px) rotate(${progresso * 35}deg)`;
+  }
+
+  function resetar() {
+    bloqueado = false;
+    trilha.classList.remove('arrastando', 'ativo');
+    trilha.setAttribute('aria-checked', 'false');
+    aplicarPosicao(0);
+  }
+
+  function concluir() {
+    if (bloqueado) return;
+    bloqueado = true;
+    const max = maxDeslocamento();
+    trilha.classList.remove('arrastando');
+    trilha.classList.add('ativo');
+    trilha.setAttribute('aria-checked', 'true');
+    aplicarPosicao(max);
+    setTimeout(() => {
+      abrirTela('mapa');
+      setTimeout(resetar, 300);
+    }, 750);
+  }
+
+  trilha.addEventListener('pointerdown', (e) => {
+    if (bloqueado) return;
+    arrastando = true;
+    moveu = false;
+    inicioX = e.clientX - deslocamento;
+    trilha.classList.add('arrastando');
+    trilha.setPointerCapture(e.pointerId);
+  });
+
+  trilha.addEventListener('pointermove', (e) => {
+    if (!arrastando) return;
+    const novoX = e.clientX - inicioX;
+    if (Math.abs(novoX - deslocamento) > 3) moveu = true;
+    aplicarPosicao(novoX);
+  });
+
+  function finalizar() {
+    if (!arrastando) return;
+    arrastando = false;
+    const max = maxDeslocamento();
+    if (!moveu || deslocamento >= max * 0.5) {
+      concluir();
+    } else {
+      resetar();
+    }
+  }
+
+  trilha.addEventListener('pointerup', finalizar);
+  trilha.addEventListener('pointercancel', resetar);
+  trilha.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      concluir();
+    }
+  });
+})();
 
 const hashInicial = location.hash.replace('#', '');
 abrirTela(hashInicial || 'inicio', false);
