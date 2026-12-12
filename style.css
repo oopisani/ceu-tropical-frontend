@@ -487,9 +487,10 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   color: var(--ice);
   border: 1px solid rgba(103, 232, 249, 0.55);
   border-radius: 6px;
-  padding: 5px 8px;
-  font-family: var(--px);
-  font-size: 9px;
+  padding: 5px 9px;
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 11px;
   letter-spacing: 0.04em;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
@@ -541,7 +542,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   z-index: 10;
 }
 .leaflet-popup-close-button:hover { color: var(--peach) !important; }
-.leaflet-popup-content h3 { font-family: var(--px); font-weight: 400; font-size: 12px; letter-spacing: 0.03em; color: var(--ice); margin: 0 0 14px; line-height: 1.5; }
+.leaflet-popup-content h3 { font-family: var(--ui); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--ice); margin: 0 0 12px; line-height: 1.35; }
 .leaflet-popup-content hr { border: 0; border-top: 1px dashed rgba(21, 199, 249, .25); margin: 12px 0; }
 .aviso-publico {
   margin: 10px 0 0;
@@ -555,7 +556,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .form-input, .form-select, .form-textarea { width: 100%; padding: 8px; background: rgba(255, 255, 255, .05); color: var(--ink); border: 1px solid rgba(157, 184, 255, .35); border-radius: 4px; font-family: var(--ui); color-scheme: dark; font-size: 13px; }
 .form-select option { background: var(--bg); }
 .hp-trap { display: none !important; }
-.btn-salvar { width: 100%; margin-top: 18px; padding: 14px; background: var(--cyan); color: #000; border: 0; border-radius: 4px; font-family: var(--px); font-size: 9px; cursor: pointer; transition: 0.2s; }
+.btn-salvar { width: 100%; margin-top: 18px; padding: 12px 14px; background: var(--cyan); color: #050816; border: 0; border-radius: 8px; font-family: var(--ui); font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; }
 .btn-salvar:hover { background: var(--ice); }
 
 
@@ -1178,8 +1179,9 @@ footer {
     color: var(--ice);
     border: 1px solid rgba(21, 199, 249, .45);
     border-radius: 10px;
-    font-family: var(--px);
-    font-size: 10px;
+    font-family: var(--ui);
+    font-weight: 500;
+    font-size: 13px;
     cursor: pointer;
   }
 
@@ -1204,7 +1206,7 @@ footer {
     margin: 6px 12px 12px 14px;
     font-size: 14px;
   }
-  .leaflet-popup-content h3 { font-size: 11px; }
+  .leaflet-popup-content h3 { font-size: 14px; }
   .leaflet-popup-content input:not([type=radio]):not([type=checkbox]),
   .leaflet-popup-content select,
   .leaflet-popup-content textarea,
@@ -1212,7 +1214,7 @@ footer {
   .leaflet-popup-content .form-input, .leaflet-popup-content .form-select { min-height: 42px; }
   .leaflet-popup-content input[type=radio] { width: 20px; height: 20px; margin: 0 4px 0 0; vertical-align: middle; }
   .leaflet-popup-content input[type=radio] + label { display: inline-block; margin-right: 14px; padding: 8px 4px 8px 0; font-size: 14px; }
-  .btn-salvar { padding: 16px; font-size: 10px; min-height: 48px; }
+  .btn-salvar { padding: 14px; font-size: 14px; min-height: 48px; }
 
   /* Conteúdo interno */
   section.conteudo-box {
